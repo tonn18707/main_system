@@ -1,0 +1,30 @@
+/* Error: Undefined mixin.
+ *     ,
+ * 104 | / @include media-breakpoint-down($container-max-width-not-allowed) {
+ * 105 | |     body {
+ * 106 | |         background-color: $page-content-background;
+ * 107 | |     }
+ * 108 | | 
+ * 109 | |     .container {
+ * 110 | |         max-width: none;
+ * 111 | |     }
+ * 112 | | 
+ * 113 | |     .body-container {
+ * 114 | |         max-width: 100vw;
+ * 115 | |         overflow: hidden;//should be `visible` for sticky elements to work
+ * 116 | |     }
+ * 117 | \ }
+ *     '
+ *   scss\_base.scss 104:1    @import
+ *   scss\ace-slim.scss 26:9  root stylesheet */
+
+body::before {
+  font-family: "Source Code Pro", "SF Mono", Monaco, Inconsolata, "Fira Mono",
+      "Droid Sans Mono", monospace, monospace;
+  white-space: pre;
+  display: block;
+  padding: 1em;
+  margin-bottom: 1em;
+  border-bottom: 2px solid black;
+  content: "Error: Undefined mixin.\a     \2577 \a 104 \2502  \250c  @include media-breakpoint-down($container-max-width-not-allowed) {\a 105 \2502  \2502      body {\a 106 \2502  \2502          background-color: $page-content-background;\a 107 \2502  \2502      }\a 108 \2502  \2502  \a 109 \2502  \2502      .container {\a 110 \2502  \2502          max-width: none;\a 111 \2502  \2502      }\a 112 \2502  \2502  \a 113 \2502  \2502      .body-container {\a 114 \2502  \2502          max-width: 100vw;\a 115 \2502  \2502          overflow: hidden;//should be `visible` for sticky elements to work\a 116 \2502  \2502      }\a 117 \2502  \2514  }\a     \2575 \a   scss\\_base.scss 104:1    @import\a   scss\\ace-slim.scss 26:9  root stylesheet";
+}

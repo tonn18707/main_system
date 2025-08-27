@@ -1,0 +1,17 @@
+/* Error: $color: bgc-color("primary", "l1") is not a color.
+ *   ,
+ * 2 | $fullcalendar-highlight-bg: rgba(bgc-color('primary', 'l1'), 0.4);
+ *   |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ *   '
+ *   scss\plugins\calendar.scss 2:29  root stylesheet */
+
+body::before {
+  font-family: "Source Code Pro", "SF Mono", Monaco, Inconsolata, "Fira Mono",
+      "Droid Sans Mono", monospace, monospace;
+  white-space: pre;
+  display: block;
+  padding: 1em;
+  margin-bottom: 1em;
+  border-bottom: 2px solid black;
+  content: "Error: $color: bgc-color(\"primary\", \"l1\") is not a color.\a   \2577 \a 2 \2502  $fullcalendar-highlight-bg: rgba(bgc-color('primary', 'l1'), 0.4);\d\a   \2502                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\a   \2575 \a   scss\\plugins\\calendar.scss 2:29  root stylesheet";
+}
