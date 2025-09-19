@@ -220,6 +220,49 @@
                 transform: translateY(0);
             }
         }
+
+        td.col-dt {
+            line-height: 1.1;
+            text-align: center;
+        }
+
+        td.col-dt small {
+            color: #607d8b;
+            font-size: 12px;
+        }
+
+        /* table {
+            text-align: center;
+        } */
+
+        .detail-item input[type="text"],
+        .detail-item input[type="date"],
+        .detail-item input[type="number"],
+        .detail-item input[type="file"],
+        .detail-item select {
+            height: 38px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 8px 10px;
+            outline: none;
+            transition: border-color .15s, box-shadow .15s
+        }
+
+        #sub-edit {
+            padding: 6px 25px;
+            background-color: #00bcd4;
+            color: #fff;
+            border: none !important;
+            font-size: 17px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        #sub-edit:hover {
+            padding: 6px 25px;
+            background-color: #03d1ec;
+            color: #fff;
+        }
     </style>
 </head>
 
@@ -238,71 +281,34 @@
                 <tr>
                     <th>รหัสเครื่อง</th>
                     <th>ชื่อเครื่องจักร</th>
-                    <th>ประเภท</th>
+                    {{-- <th>ประเภท</th> --}}
                     <th>สถานที่</th>
-                    <th>วันที่ติดตั้ง</th>
+                    <th style="text-align: center;">วันที่ติดตั้ง</th>
                     <th>สถานะ</th>
-                    <th>ผู้รับผิดชอบ</th>
+                    {{-- <th>ผู้รับผิดชอบ</th> --}}
                     <th>การจัดการ</th>
                 </tr>
             </thead>
             <tbody id="machineTableBody">
-                <tr>
-                    <td>MC12-0007</td>
-                    <td>อุปกรณ์หล่อเย็นสำหรับเครื่อง</td>
-                    <td>Computer</td>
-                    <td>โรงงงาน 2</td>
-                    <td>2012-09-18</td>
-                    <td>ปกติ</td>
-                    <td>ฝ่ายผลิต 30</td>
-                    <td class="actions">
-                        <button class="btn-view" onclick="showDetail()">ดู</button>
-                        <button class="btn-edit">แก้ไข</button>
-                        <button class="btn-delete">ลบ</button>
-                    </td>
-                </tr>
-                <tr>
-                    <td>MC12-0008</td>
-                    <td>อุปกรณ์หล่อเย็นสำหรับเครื่อง</td>
-                    <td>Machine</td>
-                    <td>โรงงงาน 2</td>
-                    <td>2012-09-18</td>
-                    <td>ปกติ</td>
-                    <td>ฝ่ายผลิต 30</td>
-                    <td class="actions">
-                        <button class="btn-view" onclick="showDetail()">ดู</button>
-                        <button class="btn-edit">แก้ไข</button>
-                        <button class="btn-delete">ลบ</button>
-                    </td>
-                </tr>
-                <tr>
-                    <td>MC12-0009</td>
-                    <td>อุปกรณ์หล่อเย็นสำหรับเครื่อง</td>
-                    <td>IT Phone</td>
-                    <td>โรงงงาน 2</td>
-                    <td>2012-09-18</td>
-                    <td>ปกติ</td>
-                    <td>ฝ่ายผลิต 30</td>
-                    <td class="actions">
-                        <button class="btn-view" onclick="showDetail()">ดู</button>
-                        <button class="btn-edit">แก้ไข</button>
-                        <button class="btn-delete">ลบ</button>
-                    </td>
-                </tr>
-                <tr>
-                    <td>MC12-0010</td>
-                    <td>อุปกรณ์หล่อเย็นสำหรับเครื่อง</td>
-                    <td>Telephone</td>
-                    <td>โรงงงาน 2</td>
-                    <td>2012-09-18</td>
-                    <td>ปกติ</td>
-                    <td>ฝ่ายผลิต 30</td>
-                    <td class="actions">
-                        <button class="btn-view" onclick="showDetail()">ดู</button>
-                        <button class="btn-edit">แก้ไข</button>
-                        <button class="btn-delete">ลบ</button>
-                    </td>
-                </tr>
+                @foreach ($listmc as $rows)
+                    <tr>
+                        <td>{{ $rows->asset_no }}</td>
+                        <td>{{ $rows->asset_name }}</td>
+                        {{-- <td>{{ $rows-> }}</td> --}}
+                        <td>{{ $rows->location_id }}</td>
+                        <td class="col-dt">
+                            @php $d2 = $rows->doc_date ? \Carbon\Carbon::parse($rows->doc_date) : null; @endphp
+                            {{ $d2?->format('d/m/Y') ?? '-' }}<br>
+                            <small>{{ $d2?->format('H:i') ?? '' }}</small>
+                        </td>
+                        <td>{{ $rows->status }}</td>
+                        <td class="actions">
+                            {{-- <button class="btn-view">ดู</button> --}}
+                            <button class="btn-edit" onclick="showDetail('{{ $rows->asset_no }}')">แก้ไข</button>
+                            <button class="btn-delete">ลบ</button>
+                        </td>
+                    </tr>
+                @endforeach
             </tbody>
         </table>
         <div class="pagination">
@@ -315,46 +321,31 @@
 
     <div id="machineDetailPanel">
         <button class="btn-close-panel" onclick="hideDetail()"> ปิด</button>
-        <h2>MC12-0007 - อุปกรณ์หล่อเย็นสำหรับเครื่อง</h2>
-        <div class="detail-grid">
-            <div class="detail-item">
-                <label>ประเภท</label>
-                <span>MAN</span>
+        <h2 id="h2"></h2>
+        <form>
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <label>รหัสเครื่องจักร</label>
+                    <input type="text" name="asset_no" id="asset_no">
+                    <input type="hidden" name="asset_name" id="asset_name">
+                </div>
+                <div class="detail-item">
+                    <label>สถานที่</label>
+                    <input type="text" name="location_id" id="location_id">
+                </div>
+                <div class="detail-item">
+                    <label>วันที่ติดตั้ง</label>
+                    <input type="date" name="doc_date" id="doc_date">
+                </div>
+                <div class="detail-item">
+                    <label>สถานะ</label>
+                    <input type="text" name="status" id="status">
+                </div>
             </div>
-            <div class="detail-item">
-                <label>สถานที่</label>
-                <span>โรงงาน 2</span>
-            </div>
-            <div class="detail-item">
-                <label>วันที่ติดตั้ง</label>
-                <span>2012-09-18</span>
-            </div>
-            <div class="detail-item">
-                <label>ผู้รับผิดชอบ</label>
-                <span>ฝ่ายผลิต 30</span>
-            </div>
-            <div class="detail-item">
-                <label>สถานะ</label>
-                <span>ปกติ</span>
-            </div>
-            <div class="detail-item">
-                <label>Serial Number</label>
-                <span>SN-XXXXXX</span>
-            </div>
-            <div class="detail-item">
-                <label>CPU</label>
-                <span>Intel Core i5</span>
-            </div>
-            <div class="detail-item">
-                <label>RAM</label>
-                <span>8 GB</span>
-            </div>
-            <div class="detail-item">
-                <label>ฮาร์ดดิสก์</label>
-                <span>512 GB SSD</span>
-            </div>
-        </div>
+            <button type="submit" id="sub-edit">บันทึก</button>
+        </form>
     </div>
+    <script src="{{ asset('js/jquery-3.6.0.min.js') }}"></script>
     <script>
         const searchInput = document.getElementById('searchInput');
         const table = document.getElementById('machineTable');
@@ -368,9 +359,55 @@
             }
         });
 
-        function showDetail() {
-            document.getElementById('machineDetailPanel').classList.add('active');
-            document.getElementById('overlay').style.display = 'block';
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m =>
+            ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            } [m])
+        );
+
+        const toDate = (s) => (s ?? '').toString().slice(0, 10) || '';
+
+        function showDetail(asset_no) {
+
+
+            $.ajax({
+                url: '/pm/get-detail-mc',
+                method: 'GET',
+                dataType: 'json',
+                data: {
+                    asset_no: asset_no,
+                },
+                success: function(response) {
+                    const {
+                        data,
+                    } = response;
+
+                    const h = (data && (data.header ?? data)) || (response.header ?? response);
+
+                    $('#asset_no').val(esc((h.asset_no ?? '')));
+                    $('#asset_name').val(esc((h.asset_name ?? '')));
+                    $('#h2').text(esc((h.asset_name ?? '')));
+                    $('#location_id').val(toDate(h.location_id));
+                    $('#doc_date').val(toDate(h.doc_date));
+                    $('#status').val(esc(h.status));
+
+                    // });
+                    $('.checklist-container').html();
+
+                    // เปิด panel
+                    document.getElementById('machineDetailPanel').classList.add('active');
+                    document.getElementById('overlay').style.display = 'block';
+                },
+                error: function error(xhr) {
+                    console.error(xhr.responseText || xhr.statusText);
+                    $('.checklist-container').html('<p style="color:#c00">โหลดข้อมูลไม่สำเร็จ</p>');
+                }
+            });
+
         }
 
         function hideDetail() {

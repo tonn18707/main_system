@@ -691,10 +691,11 @@
                         <li>
                             5.การบำรุงรักษา(PM)
                             <ul class="popup">
-                                <li>5.1กำหนดหัวข้อ (Checklist)</li>
-                                <li>5.2ประมวณสร้างแผน(PM)</li>
+                                <li>
+                                    <a href="{{ route('preve-main.index') }}" target="_blank"> 5.ระบบ PM </a> </li>
+                                {{-- <li>5.2ประมวณสร้างแผน(PM)</li>
                                 <li>5.3รายงานการทำ(PM)</li>
-                                <li>5.4รายงาน PM คงค้าง</li>
+                                <li>5.4รายงาน PM คงค้าง</li> --}}
                             </ul>
                         </li>
                         <li>

@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>แก้ไขรายการแจ้งซ่อม | IT Service</title>
     <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/select2.min.css') }}">
     <style>
         body {
             font-family: 'Prompt', sans-serif;
@@ -362,6 +363,28 @@
             gap: 25px;
             align-items: center;
         }
+
+        #hardware-select {
+            font-family: 'Prompt', sans-serif;
+            padding: 24px;
+        }
+
+        .select2-container {
+            font-family: inherit;
+            font-size: inherit;
+        }
+
+        .select2-container .select2-selection--single {
+            height: 38px;
+        }
+
+        /* .select2-selection__rendered {
+            line-height: 38px;
+        } */
+
+        .select2-selection__arrow {
+            height: 38px;
+        }
     </style>
 </head>
 
@@ -472,8 +495,24 @@
                             </div>
                             <div class="form-group">
                                 <label>ชื่ออุปกรณ์</label>
-                                <input type="text" name="REQUEST_HARDWARE" value="{{ $result->REQUEST_HARDWARE }}">
+                                {{-- <input type="text" name="REQUEST_HARDWARE" value="{{ $result->REQUEST_HARDWARE }}"> --}}
+                                <select id="hardware-select" name="REQUEST_HARDWARE" style="width:100%"></select>
                             </div>
+                            {{-- <div class="form-group">
+                                <label>ชื่ออุปกรณ์</label>
+                                <input type="text" name="REQUEST_HARDWARE" list="hardware-list"
+                                    value="{{ old('REQUEST_HARDWARE', $result->REQUEST_HARDWARE) }}"
+                                    autocomplete="off">
+
+                                <datalist id="hardware-list">
+                                    @foreach ($hardwareOptions as $row)
+                                        @php $name = $row->REQUEST_HARDWARE ?? ''; @endphp
+                                        @if ($name !== '')
+                                            <option value="{{ $name }}"></option>
+                                        @endif
+                                    @endforeach
+                                </datalist>
+                            </div> --}}
                             <div class="form-group">
                                 <label>ปัญหาที่พบ / ความต้องการ</label>
                                 <textarea name="REQUEST_SYMPTOM">{{ $result->REQUEST_SYMPTOM }}</textarea>
@@ -591,7 +630,7 @@
                             </div>
                             @if ($user_login == $result->REQUEST_EMPID)
                                 @if ($status == 'Y')
-                                    <div class="section-title">ส่วนที่ 3 : การประเมิณความพึงพอใจ
+                                    <div class="section-title section-3">ส่วนที่ 3 : การประเมิณความพึงพอใจ
                                         <div class="form-group disflex">
                                             <label>ผูประเมิน / รับมอบงาน</label>
                                             <select name="EVALUATION_EMPNAME" id="EVALUATION_EMPNAME"
@@ -600,7 +639,7 @@
                                                 @foreach ($userDataMap as $code => $name)
                                                     <option value="{{ $code }}"
                                                         data-name="{{ $name }}"
-                                                        {{ $result->EVALUATION_EMPID == $code ? 'selected' : '' }}>
+                                                        {{ $result->REQUEST_EMPID == $code ? 'selected' : '' }}>
                                                         {{ $code }} - {{ $name }}
                                                     </option>
                                                 @endforeach
@@ -613,13 +652,17 @@
                                             <div class="form-group" id="form-date-time">
                                                 <div class="date-type-container-2" style="width: 50%;">
                                                     <label>วันที่ประเมิน</label>
+                                                    @php
+                                                        $raw = old(
+                                                            'EVALUATION_DATE',
+                                                            optional($result)->EVALUATION_DATE ?? now(),
+                                                        );
+                                                        $value = \Carbon\Carbon::parse($raw)->format('Y-m-d');
+                                                    @endphp
                                                     <div class="radio-column"> <input type="date"
-                                                            name="EVALUATION_DATE" id="evo-date"
-                                                            value="{{ $result->EVALUATION_DATE ? date('Y-m-d', strtotime($result->EVALUATION_DATE)) : '' }}">
+                                                            name="EVALUATION_DATE" value="{{ $value }}">
                                                     </div>
-                                                    {{-- <div class="radio-column">  --}}
-                                                    <input type="hidden" name="EVALUATION_TIME" id="evo-time">
-                                                    {{-- </div> --}}
+                                                    {{-- <div class="radio-column"> <input type="time" name="FINISH_TIME"> </div> --}}
                                                 </div>
                                             </div>
                                             <div class="form-group disflex">
@@ -845,8 +888,7 @@
                                 </div>
                                 <div class="form-group">
                                     <label>ชื่ออุปกรณ์</label>
-                                    <input type="text" name="REQUEST_HARDWARE"
-                                        value="{{ $result->REQUEST_HARDWARE }}">
+                                    <select id="hardware-select" name="REQUEST_HARDWARE" style="width:100%"></select>
                                 </div>
                                 <div class="form-group">
                                     <label>ปัญหาที่พบ / ความต้องการ</label>
@@ -961,7 +1003,7 @@
                                 </div>
                                 @if ($user_login == $result->REQUEST_EMPID)
                                     @if ($status == 'Y')
-                                        <div class="section-title">ส่วนที่ 3 : การประเมิณความพึงพอใจ
+                                        <div class="section-title section-3">ส่วนที่ 3 : การประเมิณความพึงพอใจ
                                             <div class="form-group disflex">
                                                 <label>ผูประเมิน / รับมอบงาน</label>
                                                 <select name="EVALUATION_EMPNAME" id="EVALUATION_EMPNAME"
@@ -970,7 +1012,7 @@
                                                     @foreach ($userDataMap as $code => $name)
                                                         <option value="{{ $code }}"
                                                             data-name="{{ $name }}"
-                                                            {{ $result->EVALUATION_EMPID == $code ? 'selected' : '' }}>
+                                                            {{ $result->REQUEST_EMPID == $code ? 'selected' : '' }}>
                                                             {{ $code }} - {{ $name }}
                                                         </option>
                                                     @endforeach
@@ -984,9 +1026,15 @@
                                                 <div class="form-group" id="form-date-time">
                                                     <div class="date-type-container-2" style="width: 50%;">
                                                         <label>วันที่ประเมิน</label>
+                                                        @php
+                                                            $raw = old(
+                                                                'EVALUATION_DATE',
+                                                                optional($result)->EVALUATION_DATE ?? now(),
+                                                            );
+                                                            $value = \Carbon\Carbon::parse($raw)->format('Y-m-d');
+                                                        @endphp
                                                         <div class="radio-column"> <input type="date"
-                                                                name="EVALUATION_DATE"
-                                                                value="{{ $result->EVALUATION_DATE ? date('Y-m-d', strtotime($result->EVALUATION_DATE)) : '' }}">
+                                                                name="EVALUATION_DATE" value="{{ $value }}">
                                                         </div>
                                                         {{-- <div class="radio-column"> <input type="time" name="FINISH_TIME"> </div> --}}
                                                     </div>
@@ -1352,8 +1400,8 @@
                                 </div>
                                 <div class="form-group">
                                     <label>ชื่ออุปกรณ์</label>
-                                    <input type="text" name="REQUEST_HARDWARE"
-                                        value="{{ $result->REQUEST_HARDWARE }}" {{ $readonly }}>
+                                    <select id="hardware-select" name="REQUEST_HARDWARE" style="width:100%"
+                                        {{ $readonly }}></select>
                                 </div>
                                 <div class="form-group">
                                     <label>ปัญหาที่พบ / ความต้องการ</label>
@@ -1456,7 +1504,7 @@
                                 </div>
                                 @if ($user_login == $result->REQUEST_EMPID)
                                     @if ($status == 'Y')
-                                        <div class="section-title">ส่วนที่ 3 : การประเมิณความพึงพอใจ
+                                        <div class="section-title section-3">ส่วนที่ 3 : การประเมิณความพึงพอใจ
                                             <div class="form-group disflex">
                                                 <label>ผูประเมิน / รับมอบงาน</label>
                                                 <select name="EVALUATION_EMPNAME" id="EVALUATION_EMPNAME"
@@ -1603,6 +1651,8 @@
 
 
     </div>
+    <script src="{{ asset('js/jquery-3.6.0.min.js') }}"></script>
+    <script src="{{ asset('js/select2.min.js') }}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
 
@@ -1825,6 +1875,75 @@
         //     window.close();
         // };
     </script>
+
+    <script>
+        $(function() {
+            const currentVal = @json(old('REQUEST_HARDWARE', $result->REQUEST_HARDWARE));
+
+            $('#hardware-select').select2({
+                // placeholder: 'พิมพ์เพื่อค้นหา หรือใส่ค่าใหม่',
+                // language: 'th',
+                tags: true, // อนุญาตให้พิมพ์ค่าใหม่ที่ไม่มีในลิสต์
+                allowClear: true,
+
+                minimumInputLength: 1,
+                language: {
+                    inputTooShort: args =>
+                        `พิมพ์อย่างน้อย ${args.minimum - (args.input?.length || 0)} ตัวอักษร`,
+                    noResults: () => 'ไม่พบรายการ',
+                    searching: () => 'กำลังค้นหา...'
+                },
+                ajax: {
+                    url: '/api/hardware-options',
+                    dataType: 'json',
+                    delay: 250, // debounce
+                    data: params => ({
+                        q: params.term
+                    }),
+                    processResults: data => ({
+                        results: data.map(x => ({
+                            id: x,
+                            text: x
+                        }))
+                    }),
+                    cache: true
+                },
+                createTag: params => {
+                    const term = $.trim(params.term);
+                    if (term === '') return null;
+                    return {
+                        id: term,
+                        text: term,
+                        newTag: true
+                    };
+                }
+            });
+
+            // ตั้งค่าเริ่มต้นถ้ามีค่าเดิม (และอาจจะไม่อยู่ในรายการ AJAX)
+            if (currentVal) {
+                const option = new Option(currentVal, currentVal, true, true);
+                $('#hardware-select').append(option).trigger('change');
+            }
+        });
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(location.search);
+            const targetClass = params.get('targetClass');
+            if (!targetClass) return;
+
+            const el = document.querySelector(`.${targetClass}`);
+            if (el) {
+                el.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center'
+                });
+                el.style.outline = '4px solid red';
+                setTimeout(() => el.style.outline = '', 1600);
+            }
+        });
+    </script>
+
 
 </body>
 

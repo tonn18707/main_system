@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <title>Demo: Select2 + AJAX (mock) + พิมพ์ค่าใหม่ได้</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- jQuery & Select2 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+  <style>
+    body { font-family: sans-serif; padding: 24px; }
+    .form-group { max-width: 420px; }
+    .select2-container .select2-selection--single { height: 38px; }
+    .select2-selection__rendered { line-height: 38px; }
+    .select2-selection__arrow { height: 38px; }
+  </style>
+</head>
+<body>
+
+  <div class="form-group">
+    <label>ชื่ออุปกรณ์</label>
+    <select id="hardware-select" name="REQUEST_HARDWARE" style="width:100%">
+      <option></option> <!-- รองรับ clear -->
+    </select>
+    <p style="opacity:.7;margin-top:8px;">พิมพ์เพื่อค้นหา เช่น “key”, “mon”, หรือพิมพ์ค่าใหม่แล้วกด Enter</p>
+  </div>
+
+  <pre id="debug" style="background:#f9fafb;border:1px solid #eee;padding:12px;border-radius:8px;"></pre>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+  <script>
+  $(function () {
+    // ---- ชุดข้อมูลจำลอง (แทนฐานข้อมูล/ API) ----
+    const MOCK = [
+      'Keyboard Logitech K380',
+      'Keyboard Mechanical RK61',
+      'Monitor Dell U2720Q',
+      'Monitor LG 27GL850',
+      'Mouse Logitech MX Master 3',
+      'Mouse Razer DeathAdder',
+      'Router Mikrotik hAP ac2',
+      'Switch Cisco SG300',
+      'UPS APC BX1400U',
+      'Printer HP LaserJet 1020',
+      'Scanner Epson V39',
+      'Notebook Lenovo T14',
+      'Notebook Dell Latitude 7420',
+      'PC Intel NUC 11',
+      'NAS Synology DS220+'
+    ];
+
+    // ค่าเริ่มต้น (จำลอง old()/result)
+    const currentVal = 'Monitor LG 27GL850'; // ลองเปลี่ยนดูได้
+
+    // ---- สร้าง Select2 ----
+    const $sel = $('#hardware-select').select2({
+      placeholder: 'พิมพ์เพื่อค้นหา หรือใส่ค่าใหม่',
+      tags: true,           // อนุญาตให้พิมพ์ค่าใหม่
+      allowClear: true,
+      minimumInputLength: 1,
+      ajax: {
+        delay: 200,
+        transport: function (params, success, failure) {
+          // params.data.q คือคำค้นที่ผู้ใช้พิมพ์
+          const term = (params.data && (params.data.q || '')).toString().toLowerCase().trim();
+          // กรองจาก MOCK (เหมือน backend ทำ LIKE "%term%")
+          const filtered = term
+            ? MOCK.filter(x => x.toLowerCase().includes(term))
+            : MOCK.slice(0, 10); // ว่างๆ ก็คืน top 10
+
+          // แปลงเป็นรูปแบบที่ select2 ต้องการ
+          const results = filtered.map(x => ({ id: x, text: x }));
+          // จำลอง “เรียกสำเร็จ”
+          setTimeout(() => success({ results }), 150);
+          // คืน jqXHR-like object (select2 คาดหวัง)
+          return {
+            abort: function(){ /* ไม่มีอะไรให้ abort ใน mock นี้ */ }
+          };
+        },
+        processResults: function (data) {
+          // data เป็น { results: [...] } แล้วจาก transport
+          return data;
+        },
+        cache: true
+      },
+      createTag: params => {
+        const term = $.trim(params.term || '');
+        if (!term) return null;
+        return { id: term, text: term, newTag: true };
+      }
+    });
+
+    // ---- ตั้งค่าเริ่มต้น (ถ้ามี) ----
+    if (currentVal) {
+      if ($sel.find("option[value='" + currentVal.replace(/'/g, "\\'") + "']").length === 0) {
+        $sel.append(new Option(currentVal, currentVal, true, true));
+      }
+      $sel.val(currentVal).trigger('change');
+    }
+
+    // ---- Debug แสดงค่าที่เลือก ณ ปัจจุบัน ----
+    function renderDebug() {
+      $('#debug').text('เลือกอยู่ตอนนี้:\n' + JSON.stringify({
+        value: $sel.val(),
+        text: $sel.find(':selected').text()
+      }, null, 2));
+    }
+    renderDebug();
+    $sel.on('change', renderDebug);
+  });
+  </script>
+</body>
+</html>

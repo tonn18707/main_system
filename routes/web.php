@@ -178,6 +178,8 @@ Route::middleware(['ensure.auth'])->group(function () {
 
     Route::post('/ITmaintenance/delete-problem', [MaintenanceController::class, 'delete_problem_list'])->name('ITmaintenance.delete-problem');
 
+    Route::get('/api/hardware-options', [MaintenanceController::class, 'hardwareOptions']);
+
     Route::get('/ITmaintenance/order-summary', [MaintenanceSummaryController::class, 'index'])->name('ITmaintenance.order-summary.index');
 
     Route::get('/ITmaintenance/summary-image/{path}', [MaintenanceSummaryController::class, 'show'])->name('ITmaintenance.image.summary');
@@ -189,6 +191,8 @@ Route::middleware(['ensure.auth'])->group(function () {
     Route::get('/ITmaintenance/print-sum', [MaintenanceSummaryController::class, 'print_sum'])->name('ITmaintenance.print_sum');
 
     Route::get('/ITmaintenance/print', [MaintenanceSummaryController::class, 'print'])->name('ITmaintenance.print');
+
+
 
 
 
@@ -248,21 +252,47 @@ Route::middleware(['ensure.auth'])->group(function () {
         return view('pre_main_view.workDate_management');
     })->name('workDate.view');
 
-    Route::match(['get', 'post'], '/pm-checklist', function () {
+    Route::match(['get', 'post'], '/pm-checklist-dash', function () {
         return view('pre_main_view.checklist_management');
     })->name('checklist.view');
+
+    Route::get('/pm-checklist-dash', [Pre_MainController::class, 'listcheck'])->name('pm.checklist-dash');
+
+    Route::get('/pm/checklist-detail', [Pre_MainController::class, 'listcheck_detail'])->name('pm.listcheck-detail');
+
+    Route::post('/pm/update-listcheck', [Pre_MainController::class, 'update_listcheck'])->name('pm.update-listcheck');
+
+    Route::get('/pm-work-date', [Pre_MainController::class, 'work_date'])->name('pm.work-date');
+
+    Route::get('/pm/date-status', [Pre_MainController::class, 'date_status'])->name('pm.date-status');
+
+    Route::post('/pm/date-update', [Pre_MainController::class, 'date_status_update'])->name('pm.date-update');
+
+    Route::get('/pm/get-detail-mc', [Pre_MainController::class, 'get_detail_mc'])->name('pm.get-detail-mc');
+
+
 
     // Route::match(['get', 'post'], '/check-pm', function () {
     //     return view('pre_main_view.maintenance');
     // })->name('maintenance.view');
 
+    Route::get('/show-img-pm/{path}', [Pre_MainController::class, 'show_img_pm'])->name('pm.show');
+
     Route::get('/check-pm', [Pre_MainController::class, 'check_pm'])->name('pm.check-pm');
 
-    Route::get('/detail-check-pm', [Pre_MainController::class, 'listOldDATA'])->name('pm.detail-check-pm');
+    Route::post('/detail-check-pm', [Pre_MainController::class, 'listOldDATA'])->name('pm.detail-check-pm');
 
-    Route::match(['get', 'post'], '/pm-machine', function () {
-        return view('pre_main_view.list_machine');
-    })->name('list_machine.view');
+    Route::post('/preve/update-pm-list', [Pre_MainController::class, 'update_pm_list'])->name('api.update-pm-list');
+
+    Route::post('/preve/update-pm-recheck', [Pre_MainController::class, 'update_pm_recheck'])->name('api.update-pm-recheck');
+
+    Route::get('/result-pm', [Pre_MainController::class, 'result_pm'])->name('pm.result-pm');
+
+    // Route::match(['get', 'post'], '/pm-machine', function () {
+    //     return view('pre_main_view.list_machine');
+    // })->name('list_machine.view');
+
+    Route::get('/pm-machine', [Pre_MainController::class, 'listmc'])->name('pm.machine');
 
     Route::match(['get', 'post'], '/pm-history', function () {
         return view('pre_main_view.historyMaintenance');

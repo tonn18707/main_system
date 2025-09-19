@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\pre_main_CTL;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
@@ -14,6 +15,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 // use Maatwebsite\Excel\Excel as ExcelFormat;
 use Illuminate\Support\Arr;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx\Rels;
 
 class Pre_MainController extends Controller
 {
@@ -799,7 +801,7 @@ class Pre_MainController extends Controller
                     $c['done'] = true;
                     continue;
                 }
-
+                // dd($c['plan_status']);
                 $keyDup = $alloc->toDateString() . '|' . $c['asset_no'] . '|' . $c['checkid'] . '|' . $c['item_no'];
                 if (!isset($existingPlans[$keyDup])) {
                     $rows[] = [
@@ -820,7 +822,7 @@ class Pre_MainController extends Controller
                         'pic_4'         => null,
                         'officer_id'    => null,
                         'officer_name'  => null,
-                        'plan_status'  => $c['plane_status'],
+                        'plan_status'  => $c['plan_status'],
                         'location'      => null,
                         'frequency'     => $c['frequency'],
                         'adjusted_days' => null,
@@ -1018,7 +1020,7 @@ class Pre_MainController extends Controller
 
     public function editRange(Request $r)
     {
-        Log::info('editRange payload', $r->all());
+        // Log::info('editRange payload', $r->all());
         // dd($r);
         // 1) validate เบื้องต้น
         $validated = $r->validate([
@@ -1255,12 +1257,14 @@ class Pre_MainController extends Controller
         $today = Carbon::now()->toDateString();
         $result = DB::table('pm_plan_test')
             ->where('officer_id', $officer_id)
-            ->where('plan_date', $today)
+            ->where('plan_status', 'N')
+            // ->where('plan_date', $today)
             ->get();
 
         $old_result = DB::table('pm_plan_test')
             ->where('officer_id', $officer_id)
             ->where('plan_date', '<=', $today)
+            ->where('plan_status', 'N')
             ->get();
 
         $total_old = count($old_result);
@@ -1272,6 +1276,9 @@ class Pre_MainController extends Controller
 
     public function listOldDATA(Request $request)
     {
+        $json = $request->json;
+        // logger('✅ request:', $json);
+        // dd($request);
         $officer_id = $request->cookie('login_empid');
         $today = Carbon::now()->toDateString();
         $old_result = DB::table('pm_plan_test')
@@ -1279,7 +1286,128 @@ class Pre_MainController extends Controller
             ->where('plan_date', '<=', $today)
             ->get();
 
+        // dd($old_result);
+
         return response()->json($old_result);
+    }
+
+
+    public function show_img_pm($filename)
+    {
+        // ตำแหน่ง UNC path ที่เก็บไฟล์จริง
+        $uncBasePath = '\\\\10.20.0.7\\new-xampp\\htdocs\\NOVA_ONLINE\\PICTURE\\';
+        $fullPath = $uncBasePath . $filename;
+
+        // ตรวจสอบว่ามีไฟล์จริงไหม
+        if (!file_exists($fullPath)) {
+            abort(404, 'Image not found');
+        }
+
+        // อ่านไฟล์ภาพและส่งกลับเป็น response
+        $mime = mime_content_type($fullPath);
+        return Response::make(file_get_contents($fullPath), 200, [
+            'Content-Type' => $mime,
+            'Content-Disposition' => 'inline; filename="' . $filename . '"'
+        ]);
+    }
+
+    public function update_pm_list(Request $request)
+    {
+
+        // $empid = $request->cookie('login_empid');
+        // dd($request);
+        // exit();
+        $savedImages = [];
+
+        // รายชื่อ field name จาก form
+        $imageFields = [
+            'before_image_1' => ['column' => 'pic_1', 'prefix' => 'Before', 'index' => '1'],
+            'before_image_2' => ['column' => 'pic_2', 'prefix' => 'Before', 'index' => '2'],
+            'after_image_1'  => ['column' => 'pic_3', 'prefix' => 'After',  'index' => '1'],
+            'after_image_2'  => ['column' => 'pic_4', 'prefix' => 'After',  'index' => '2'],
+        ];
+
+        foreach ($imageFields as $inputName => $info) {
+            if ($request->hasFile($inputName)) {
+
+                $file = $request->file($inputName);
+                $filename = $info['prefix'] . '_' . $request->REQUEST_ID . '_' . $info['index'] . '.' . $file->getClientOriginalExtension();
+
+                $destinationPath = '\\\\172.16.30.199\\htdocs\\MMS\\ppp-cmms\\uploads\\workorder_photo\\';
+
+                $file->move($destinationPath, $filename);
+                $savedImages[$info['column']] = $filename;
+            } else {
+
+                //  ถ้า user คลิกปุ่ม "ลบรูป" และส่ง input_deleted มาด้วย
+                if ($request->input($inputName . '_deleted') === '1') {
+
+                    $filename = $request->input($inputName . '_old');
+                    $uncFilePath = '\\\\172.16.30.199\\htdocs\\MMS\\ppp-cmms\\uploads\\workorder_photo\\' . $filename;
+
+                    if (file_exists($uncFilePath)) {
+                        unlink($uncFilePath);
+                    }
+
+                    $savedImages[$info['column']] = null;
+                }
+                //  ถ้าไม่มีการลบ ก็ใช้ path เดิมจาก hidden input
+                elseif ($request->has($inputName . '_old')) {
+                    $savedImages[$info['column']] = $request->input($inputName . '_old');
+                }
+                //  กรณีที่ไม่มีอะไรเลย (เช่นพังหรือ form ไม่ส่งค่า) ก็เก็บ null
+                else {
+                    $savedImages[$info['column']] = null;
+                }
+            }
+        }
+
+        $tz   = 'Asia/Bangkok';
+        $plan = Carbon::parse($request->plan_date, $tz)->startOfDay();
+        $pm   = Carbon::parse($request->pm_date,   $tz)->startOfDay();
+
+        $lateDaysSigned = $plan->diffInDays($pm, false);
+
+        $lateDays = max(0, $lateDaysSigned);
+
+        // dd($request->allFiles());
+        // dd($lateDays);
+        $data = [
+            // "asset_no" => $request->asset_no,
+            // "asset_name" => $request->asset_name,
+            // "plan_date" => $request->plan_date,
+            "pm_date" => $request->pm_date,
+            "late_date" => $lateDays,
+            // "checkid" => $request->checkid,
+            // "check_name" => $request->check_name,
+            // "item_no" => $request->item_no,
+            // "criteria_name" => $request->criteria_name,
+            // "officer_id" => $request->officer_id,
+            // "officer_name" => $request->officer_name,
+            "pic_1" => $savedImages['pic_1'] ?? null,
+            "pic_2" => $savedImages['pic_2'] ?? null,
+            "pic_3" => $savedImages['pic_3'] ?? null,
+            "pic_4" => $savedImages['pic_4'] ?? null,
+            "plan_status" => $request->plan_status,
+            "result_check" => $request->result_check,
+            "remark" => $request->remark,
+        ];
+
+        // dd($data);
+        DB::connection('PB_MAINTENANCE')->table('pm_plan_test')
+            ->where('asset_no', $request->asset_no)
+            ->where('checkid', $request->checkid)
+            ->where('item_no', $request->item_no)
+            ->where('officer_id', $request->officer_id)
+            ->where('plan_date', $request->plan_date)
+            ->update($data);
+
+        return redirect()->back();
+        // dd($data);
+    }
+
+    public function update_pm_recheck(Request $request) {
+
     }
 
     public function getDetail(Request $request)
@@ -1296,13 +1424,181 @@ class Pre_MainController extends Controller
             ->where('item_no', $item_no)
             ->first();
 
-        return response()->json($result);
+        $filename1 = basename(str_replace(['\\', '/'], DIRECTORY_SEPARATOR, $result->pic_1));
+        $filename2 = basename(str_replace(['\\', '/'], DIRECTORY_SEPARATOR, $result->pic_2));
+        $filename3 = basename(str_replace(['\\', '/'], DIRECTORY_SEPARATOR, $result->pic_3));
+        $filename4 = basename(str_replace(['\\', '/'], DIRECTORY_SEPARATOR, $result->pic_4));
+
+        $picUrls = [
+            'pic_1' => $filename1 ? route('pm.show', ['path' => $filename1]) : null,
+            'pic_2' => $filename2 ? route('pm.show', ['path' => $filename2]) : null,
+            'pic_3' => $filename3 ? route('pm.show', ['path' => $filename3]) : null,
+            'pic_4' => $filename4 ? route('pm.show', ['path' => $filename4]) : null,
+        ];
+
+        $statusMap = [
+            'Y' => "เสร็จแล้ว",
+            'W' => "รอตรวจสอบ",
+            'L' => "เลื่อน",
+            'C' => "ยกเลิก",
+        ];
+
+
+
+        return response()->json([
+            // 'result' => $result,
+            'picUrls' => $picUrls,
+            'statusMap' => $statusMap,
+            'data' => $result,
+        ]);
     }
+
+    public function result_pm()
+    {
+        $result = DB::table('pm_plan_test')
+            ->where('officer_id', '68060170')
+            ->where('plan_status', '!=', 'N')
+            ->limit(100)
+            ->get();
+
+        $planStatusMap = [
+            'N' => 'รอการตรวจสอบ',
+            'Y' => 'ตรวจแล้ว',
+            'P' => 'เลื่อน',
+            'C' => 'ยกเลิก',
+        ];
+
+        $result->transform(function ($row) use ($planStatusMap) {
+            $code = strtoupper(trim((string)($row->plan_status ?? '')));
+            $row->plan_status_text = $planStatusMap[$code] ?? 'ไม่ระบุ';
+            return $row;
+        });
+
+        return view('pre_main_view.resultPM_dashboard', compact('result'));
+    }
+
+    public function result_pm_detail(Request $request)
+    {
+        // dd($request)
+        $result = DB::table('pm_plan_test')
+            ->where('officer_id', '68060170')
+            ->limit(100)
+            ->get();
+    }
+
+    public function listmc()
+    {
+
+        $listmc = DB::table('asset')
+            ->limit(100)
+            ->get();
+
+        return view('pre_main_view.list_machine', compact('listmc'));
+    }
+
+    public function listcheck()
+    {
+
+        $listcheckid = DB::table('pm_checklist')
+            ->limit(100)
+            ->get();
+
+        return view('pre_main_view.checklist_management', compact('listcheckid'));
+    }
+
+    public function listcheck_detail(Request $r)
+    {
+        $checkid = $r->checkid;
+        $itemNo = $r->item_no;
+
+        $listcheckid = DB::table('pm_checklist')
+            ->where('checkid', $checkid)
+            ->where('item_no', $itemNo)
+            // ->limit(100)
+            ->first();
+
+        return response()->json($listcheckid);
+    }
+
+    public function update_listcheck(Request $r)
+    {
+
+        // dd($r->cookie());
+        $empid = $r->cookie('login_empid');
+        $empName = $r->cookie('login_empname');
+        $today = Carbon::now()->toDateString();
+
+        $data = [
+            "checkid" => $r->checkid,
+            "check_name" => $r->check_name,
+            "item_no" => $r->item_no,
+            "criteria_name" => $r->criteria_name,
+            "frequency" => $r->frequency,
+            "modify_by_id" => $empid,
+            "modify_by_name" => $empName,
+            "modify_date" => $today,
+        ];
+
+        DB::table('pm_checklist')
+            ->where('checkid', $r->checkid)
+            ->where('item_no', $r->item_no)
+            ->update($data);
+
+        return redirect()->back()->with('success', 'แก้ไขเรียบร้อย');
+    }
+
+    public function work_date()
+    {
+        $workDate = DB::table('work_calendar')
+            ->limit(100)
+            ->get();
+        // dd($workDate);
+
+        return view('pre_main_view.workDate_management', compact('workDate'));
+    }
+
+    public function date_status(Request $r)
+    {
+        // dd($r);
+        $date = $r->query('thai_date');
+        $workDate = DB::table('work_calendar')
+            ->where('thai_date', $date)
+            ->first();
+        // dd($workDate);
+
+        return response()->json($workDate);
+    }
+
+    public function date_status_update(Request $r)
+    {
+        $status = $r->holiday_week;
+        $date = $r->thai_date;
+        $data = [
+            'holiday_week' => $status,
+        ];
+        DB::table('work_calendar')
+            ->where('thai_date', $date)
+            ->update($data);
+
+        return redirect()->back();
+    }
+
+    public function get_detail_mc(Request $r)
+    {
+        $asNo = $r->asset_no;
+
+        $data = DB::table('asset')
+            ->where('asset_no', $asNo)
+            ->first();
+
+        return response()->json($data);
+    }
+
 
     public function update_planDate_year() {}
 
     public function link_view()
     {
-        return view('pre_main_view.workDate_management');
+        return view('pre_main_view.test');
     }
 }

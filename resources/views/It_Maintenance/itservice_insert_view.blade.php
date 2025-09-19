@@ -8,6 +8,7 @@
 
     <title>เพิ่มรายการแจ้งซ่อม | IT Service</title>
     <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/select2.min.css') }}">
     <style>
         body {
             font-family: 'Prompt', sans-serif;
@@ -416,6 +417,28 @@
             /* text-align: center; */
             gap: 20px;
         }
+
+        #hardware-select {
+            font-family: 'Prompt', sans-serif;
+            padding: 24px;
+        }
+
+        .select2-container {
+            font-family: inherit;
+            font-size: inherit;
+        }
+
+        .select2-container .select2-selection--single {
+            height: 38px;
+        }
+
+        /* .select2-selection__rendered {
+            line-height: 38px;
+        } */
+
+        .select2-selection__arrow {
+            height: 38px;
+        }
     </style>
 </head>
 
@@ -517,7 +540,9 @@
                         </div>
                         <div class="form-group">
                             <label>ชื่ออุปกรณ์</label>
-                            <input type="text" name="REQUEST_HARDWARE" {{-- value="{{ $result->REQUEST_HARDWARE }}" --}}>
+                            <select id="hardware-select" name="REQUEST_HARDWARE" style="width:100%">
+                                <option></option>
+                            </select>
                         </div>
                         <div class="form-group">
                             <label>ปัญหาที่พบ / ความต้องการ</label>
@@ -561,8 +586,10 @@
                             <div class="form-group" id="form-date-time">
                                 <div class="date-type-container">
                                     <label>วันที่รับเรื่อง</label>
-                                    <div class="radio-column"> <input type="date" name="OFFICER_DATE" id="officer-date"> </div>
-                                    <div class="radio-column"> <input type="time" name="OFFICER_TIME" id="officer-time"> </div>
+                                    <div class="radio-column"> <input type="date" name="OFFICER_DATE"
+                                            id="officer-date"> </div>
+                                    <div class="radio-column"> <input type="time" name="OFFICER_TIME"
+                                            id="officer-time"> </div>
                                 </div>
                             </div>
                             <div class="form-group">
@@ -586,8 +613,10 @@
                             <div class="form-group" id="form-date-time">
                                 <div class="date-type-container">
                                     <label>วันที่แล้วเสร็จ</label>
-                                    <div class="radio-column"> <input type="date" name="FINISH_DATE" id="finish-date"> </div>
-                                    <div class="radio-column"> <input type="time" name="FINISH_TIME" id="finish-time"> </div>
+                                    <div class="radio-column"> <input type="date" name="FINISH_DATE"
+                                            id="finish-date"> </div>
+                                    <div class="radio-column"> <input type="time" name="FINISH_TIME"
+                                            id="finish-time"> </div>
                                 </div>
                             </div>
                             <div class="form-group disflex">
@@ -600,11 +629,11 @@
                             <div class="form-group">
                                 <label>ประเภทงานซ่อม</label>
                                 <div class="radio-group">
-                                    <label><input type="radio" name="REQUEST_JOB_TYPE" value="ซ่อม"
-                                         {{-- {{ $result->REQUEST_JOB_TYPE == 'ซ่อม' ? 'checked' : '' }} value="ซ่อม" --}}>
+                                    <label><input type="radio" name="REQUEST_JOB_TYPE" value="ซ่อม" checked
+                                            {{-- {{ $result->REQUEST_JOB_TYPE == 'ซ่อม' ? 'checked' : '' }} value="ซ่อม" --}}>
                                         ซ่อม</label>
                                     <label><input type="radio" name="REQUEST_JOB_TYPE" value="สร้าง"
-                                         {{-- {{ $result->REQUEST_JOB_TYPE == 'สร้าง' ? 'checked' : '' }} value="สร้าง" --}}>
+                                            {{-- {{ $result->REQUEST_JOB_TYPE == 'สร้าง' ? 'checked' : '' }} value="สร้าง" --}}>
                                         สร้าง </label>
                                 </div>
                             </div>
@@ -741,7 +770,7 @@
                             <div class="form-group">
                                 <label>ประเภทงานซ่อม</label>
                                 <div class="radio-group">
-                                    <label><input type="radio" name="REQUEST_JOB_TYPE" value="ซ่อม"
+                                    <label><input type="radio" name="REQUEST_JOB_TYPE" value="ซ่อม" checked
                                             {{ $readonly }} {{-- {{ $result->REQUEST_JOB_TYPE == 'ซ่อม' ? 'checked' : '' }} value="ซ่อม" --}}>
                                         ซ่อม</label>
                                     <label><input type="radio" name="REQUEST_JOB_TYPE" value="สร้าง"
@@ -817,6 +846,8 @@
 
 
         {{-- </div> --}}
+        <script src="{{ asset('js/jquery-3.6.0.min.js') }}"></script>
+        <script src="{{ asset('js/select2.min.js') }}"></script>
         <script>
             //update
             function updateOfficerName() {
@@ -983,30 +1014,53 @@
         </script>
 
         <script>
-            // const btn = document.getElementById('save-time');
+            $(function() {
 
-            // if (btn.dataset.disabled === 'true') {
-            //     localStorage.setItem('here', 'true');
-            // } else {
-            //     localStorage.setItem('here', 'fals');
-            //     document.getElementById('save-time').addEventListener('click', function() {
-            //         const requestId = document.querySelector('input[name="REQUEST_ID"]').value;
-            //         const empName = document.querySelector('input[name="empName"]').value;
-            //         const job_status = document.querySelector('input[name="JOB_STATUS"]').value;
-            //         const page = document.querySelector('input[name="page"]').value;
-            //         const baseUrl = this.dataset.url;
-            //         const url =
-            //             `${baseUrl}?REQUEST_ID=${encodeURIComponent(requestId)}&empName=${encodeURIComponent(empName)}&jobStatus=${encodeURIComponent(job_status)}&page=${encodeURIComponent(page)}`;
-            //         window.location.href = url;
-            //     });
-            // }
+                $('#hardware-select').select2({
+                    placeholder: 'พิมพ์เพื่อค้นหา หรือใส่ค่าใหม่',
+                    // language: 'th',
+                    tags: true, // อนุญาตให้พิมพ์ค่าใหม่ที่ไม่มีในลิสต์
+                    allowClear: true,
 
-            // document.getElementById('btn-exit').addEventListener('click', function() {
-            //     const job_status = document.querySelector('input[name="JOB_STATUS"]').value;
-            //     const baseUrl = this.dataset.url;
-            //     const url = `${baseUrl}?jobStatus=${encodeURIComponent(job_status)}`;
-            //     window.location.href = url;
-            // });
+                    minimumInputLength: 1,
+                    language: {
+                        inputTooShort: args =>
+                            `พิมพ์อย่างน้อย ${args.minimum - (args.input?.length || 0)} ตัวอักษร`,
+                        noResults: () => 'ไม่พบรายการ',
+                        searching: () => 'กำลังค้นหา...'
+                    },
+                    ajax: {
+                        url: '/api/hardware-options',
+                        dataType: 'json',
+                        delay: 250, // debounce
+                        data: params => ({
+                            q: params.term
+                        }),
+                        processResults: data => ({
+                            results: data.map(x => ({
+                                id: x,
+                                text: x
+                            }))
+                        }),
+                        cache: true
+                    },
+                    createTag: params => {
+                        const term = $.trim(params.term);
+                        if (term === '') return null;
+                        return {
+                            id: term,
+                            text: term,
+                            newTag: true
+                        };
+                    }
+                });
+
+                // ตั้งค่าเริ่มต้นถ้ามีค่าเดิม (และอาจจะไม่อยู่ในรายการ AJAX)
+                // if (currentVal) {
+                //     const option = new Option(currentVal, currentVal, true, true);
+                //     $('#hardware-select').append(option).trigger('change');
+                // }
+            });
         </script>
 
 

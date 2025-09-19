@@ -69,87 +69,113 @@
 
     <table>
         <tr>
-            <td class="header">ส่วนที่ 1 : สำหรับผู้แจ้งงาน</td>
-            <td class="header">ส่วนที่ 2 : สำหรับเจ้าหน้าที่</td>
+            <td class="header" colspan="4">ส่วนที่ 1 : สำหรับผู้แจ้งงาน</td>
         </tr>
         <tr>
-            <td class="nowrap">เลขที่แจ้งซ่อม : {{ $result->REQUEST_ID }}</td>
-            <td>เจ้าหน้าที่ผู้รับเรื่อง : {{ $result->OFFICER_EMPID }} - {{ $result->OFFICER_EMPNAME }}</td>
+            <td class="nowrap" colspan="4">เลขที่แจ้งซ่อม : {{ $result->REQUEST_ID }}</td>
         </tr>
         <tr>
-            <td>วันที่แจ้งซ่อม : {{ \Carbon\Carbon::parse($result->REQUEST_DATE)->format('d/m/Y') }}&nbsp;&nbsp;เวลา : {{ $result->REQUEST_TIME }}</td>
-            <td>วันที่รับเรื่อง :  {{ \Carbon\Carbon::parse($result->OFFICER_DATE)->format('d/m/Y') }}&nbsp;&nbsp;เวลา : {{ $result->OFFICER_TIME }}</td>
+            <td colspan="4">วันที่แจ้งซ่อม :
+                {{ \Carbon\Carbon::parse($result->REQUEST_DATE)->format('d/m/Y') }}&nbsp;&nbsp;เวลา :
+                {{ $result->REQUEST_TIME }}</td>
         </tr>
         <tr>
-            <td>Request Type : {{ $result->REQUEST_TYPE }} </td>
-            @foreach ($statusMap as $code => $name)
-                @if ($result->STATUS === $code)
-                    <td>สถานะ : {{ $name }}</td>
-                @endif
-            @endforeach
-
+            <td colspan="4">ประเภท : {{ $result->REQUEST_TYPE }} </td>
         </tr>
         <tr>
             @foreach ($jobProblemMap as $code => $name)
                 @if ($result->REQUEST_JOB_PROBLEM === $code)
                     {{-- <td>สถานะ : {{ $name }}</td> --}}
-                    <td>ประเภท : {{ $name }} </td>
+                    <td colspan="4">ปัญหา : {{ $name }} </td>
                 @endif
             @endforeach
-            <td>วันที่แล้วเสร็จ : {{ \Carbon\Carbon::parse($result->FINISH_DATE)->format('d/m/Y') }}</td>
         </tr>
         <tr>
             @foreach ($ReqstatusMap as $code => $name)
                 @if ($result->REQUEST_STATUS === $code)
-                    <td>ความต้องการ : {{ $name }}</td>
+                    <td colspan="4">ความต้องการ : {{ $name }}</td>
                 @endif
             @endforeach
-            <td rowspan="2">วิธีการซ่อม : {{ $result->OFFICER_METHOD }}</td>
         </tr>
         <tr>
-            <td>วันที่ต้องการ : {{ \Carbon\Carbon::parse($result->REQUEST_DATE_REQ)->format('d/m/Y') }}</td>
+            <td colspan="4">วันที่ต้องการ : {{ \Carbon\Carbon::parse($result->REQUEST_DATE_REQ)->format('d/m/Y') }}
+            </td>
         </tr>
         <tr>
-            <td>รูปภาพก่อนทำ 1</td>
-            <td>รูปภาพก่อนทำ 2</td>
+            <td colspan="4">ชื่อแผนก : {{ $result->REQUEST_DEPART }} - {{ $result->REQUEST_DEPART_NAME }}</td>
         </tr>
         <tr>
-            <td class="img-cell"><img src="{{ $picUrls['pic1'] }}" onerror="this.classList.add('broken')"></td>
-            <td class="img-cell"><img src="{{ $picUrls['pic2'] }}" onerror="this.classList.add('broken')"></td>
+            <td colspan="4">สถานที่เกิดปัญหา : {{ $result->REQUEST_LOCATION }}</td>
         </tr>
         <tr>
-            <td>รูปภาพหลังทำ 1</td>
-            <td>รูปภาพหลังทำ 2</td>
+            <td colspan="4">ผู้แจ้งปัญหา : {{ $result->REQUEST_EMPID }} - {{ $result->REQUEST_EMPNAME }}</td>
         </tr>
         <tr>
-            <td rowspan="2" class="img-cell-X"><img
+            <td colspan="4">ชื่ออุปกรณ์ : {{ $result->REQUEST_HARDWARE }}</td>
+        </tr>
+        <tr>
+            <td colspan="4">ปัญหาที่พบ : {{ $result->REQUEST_SYMPTOM }}</td>
+        </tr>
+        <tr>
+            <td colspan="4">หมายเหตุ / รายละเอียด : {{ $result->DESCRIPTION }}</td>
+        </tr>
+        <tr>
+            <td class="header" colspan="4">ส่วนที่ 2 : สำหรับเจ้าหน้าที่</td>
+        </tr>
+        <tr>
+            <td colspan="4">เจ้าหน้าที่ผู้รับเรื่อง : {{ $result->OFFICER_EMPID }} - {{ $result->OFFICER_EMPNAME }}
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">วันที่รับเรื่อง :
+                {{ \Carbon\Carbon::parse($result->OFFICER_DATE)->format('d/m/Y') }}&nbsp;&nbsp;เวลา :
+                {{ $result->OFFICER_TIME }}</td>
+        </tr>
+        <tr>
+            @foreach ($statusMap as $code => $name)
+                @if ($result->STATUS === $code)
+                    <td colspan="4">สถานะ : {{ $name }}</td>
+                @endif
+            @endforeach
+        </tr>
+        <tr>
+            <td colspan="4">วันที่แล้วเสร็จ : {{ \Carbon\Carbon::parse($result->FINISH_DATE)->format('d/m/Y') }}
+            </td>
+        </tr>
+        <tr>
+            <td colspan="4">วิธีการซ่อม : {{ $result->OFFICER_METHOD }}</td>
+        </tr>
+        <tr>
+            <td colspan="2">รูปภาพก่อนทำ 1</td>
+            <td colspan="2">รูปภาพก่อนทำ 2</td>
+        </tr>
+        <tr>
+            <td class="img-cell" colspan="2"><img src="{{ $picUrls['pic1'] }}" onerror="this.classList.add('broken')"></td>
+            <td class="img-cell" colspan="2"><img src="{{ $picUrls['pic2'] }}" onerror="this.classList.add('broken')"></td>
+        </tr>
+        <tr>
+            <td colspan="2">รูปภาพหลังทำ 1</td>
+            <td colspan="2">รูปภาพหลังทำ 2</td>
+        </tr>
+        <tr>
+            <td  colspan="2" class="img-cell-X"><img
                     src="{{ $picUrls['pic3'] }}"onerror="this.classList.add('broken')"></td>
-            <td rowspan="2" class="img-cell-X"><img
+            <td  colspan="2" class="img-cell-X"><img
                     src="{{ $picUrls['pic4'] }}"onerror="this.classList.add('broken')"></td>
         </tr>
-        <tr></tr>
         <tr>
-            <td>ชื่อแผนก : {{ $result->REQUEST_DEPART }} - {{ $result->REQUEST_DEPART_NAME }}</td>
-            <td class="header">ส่วนที่ 3 : การประเมินผลและความพึงพอใจ</td>
+            <td class="header" colspan="4">ส่วนที่ 3 : การประเมินผลและความพึงพอใจ</td>
         </tr>
         <tr>
-            <td>สถานที่เกิดปัญหา : {{ $result->REQUEST_LOCATION }}</td>
-            <td rowspan="2">ผู้ประเมิน / รับมอบงาน : {{ $result->EVALUATION_EMPID }} -
+            <td colspan="4">ผู้ประเมิน / รับมอบงาน : {{ $result->EVALUATION_EMPID }} -
                 {{ $result->EVALUATION_EMPNAME }}</td>
         </tr>
         <tr>
-            <td>ผู้แจ้งปัญหา : {{ $result->REQUEST_EMPID }} - {{ $result->REQUEST_EMPNAME }}</td>
+            <td colspan="4">วันที่ประเมิน : {{ \Carbon\Carbon::parse($result->EVALUATION_DATE)->format('d/m/Y') }}
+            </td>
         </tr>
         <tr>
-            <td>ชื่ออุปกรณ์ : {{ $result->REQUEST_HARDWARE }}</td>
-            <td rowspan="2">วันที่ประเมิน : {{ \Carbon\Carbon::parse($result->EVALUATION_DATE)->format('d/m/Y') }}</td>
-        </tr>
-        <tr>
-            <td>ปัญหาที่พบ : {{ $result->REQUEST_SYMPTOM }}</td>
-        </tr>
-        <tr>
-            <td>หมายเหตุ / รายละเอียด : {{ $result->DESCRIPTION }}</td>
-            <td>คะแนนประเมิน : {{ $result->EVALUATION_SCORE }}</td>
+            <td colspan="4">คะแนนประเมิน : {{ $result->EVALUATION_SCORE }}</td>
         </tr>
     </table>
     <script>

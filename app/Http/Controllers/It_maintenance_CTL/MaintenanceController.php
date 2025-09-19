@@ -228,7 +228,7 @@ class MaintenanceController  extends Controller
             ->when(!empty($assignee) && $assignee !== 'ทั้งหมด', function ($query) use ($assignee) {
                 $query->where('OFFICER_EMPID', $assignee);
             })
-            ->when(!empty($type) && $type !== 'ALL', function ($query) use ($type) {
+            ->when(!empty($type) && $type !== 'ทั้งหมด', function ($query) use ($type) {
                 $query->where('REQUEST_TYPE', $type);
             })
             ->when(!empty($keyword), function ($query) use ($keyword) {
@@ -691,12 +691,12 @@ class MaintenanceController  extends Controller
 
 
 
-        // $pendingJobs = DB::connection('PB_MAINTENANCE')->table('PB_IT_REQUEST')
-        //     ->select('REQUEST_ID', 'REQUEST_SYMPTOM', 'REQUEST_DATE')
-        //     ->where('REQUEST_EMPID', $id_user)
-        //     ->where('STATUS', 'Y')
-        //     ->whereNull('EVALUATION_SCORE',)
-        //     ->get();
+        $hardwareOptions  = DB::connection('PB_MAINTENANCE')->table('asset')
+            ->select('asset_no', 'asset_name')
+            // ->where('REQUEST_EMPID', $id_user)
+            // ->where('STATUS', 'Y')
+            // ->whereNull('EVALUATION_SCORE',)
+            ->get();
 
         $time = DB::connection('PB_MAINTENANCE')->table('PB_IT_REQUEST as req')
             ->join('PB_IT_REQUEST_TIME as time', 'req.REQUEST_ID', '=', 'time.REQUEST_ID')
@@ -750,7 +750,8 @@ class MaintenanceController  extends Controller
             'user_login',
             'officerDataMap',
             'empName',
-            'userDataMap'
+            'userDataMap',
+            'hardwareOptions'
 
         ));
     }
@@ -1008,11 +1009,11 @@ class MaintenanceController  extends Controller
         $id_user = $request->cookie('login_empid');
         // dd($id_user);
         $pendingJobs = DB::connection('PB_MAINTENANCE')->table('PB_IT_REQUEST')
-            ->select('REQUEST_ID', 'REQUEST_SYMPTOM', 'REQUEST_DATE')
+            ->select('REQUEST_ID', 'REQUEST_SYMPTOM', 'REQUEST_DATE','OFFICER_EMPNAME')
             ->where('REQUEST_EMPID', $id_user)
             ->whereNull('EVALUATION_SCORE',)
             ->get();
-
+// dd($pendingJobs);
         return response()->json($pendingJobs);
     }
 
@@ -1098,5 +1099,22 @@ class MaintenanceController  extends Controller
             ->table('PB_IT_REQUEST_PROBLEM')
             ->where('PROBLEM_ID', $prom_id)
             ->delete();
+    }
+
+    public function hardwareOptions(Request $r)
+    {
+        $q = $r->query('q', '');
+
+        $items = DB::connection('PB_MAINTENANCE')->table('asset')
+            ->when($q, fn($qq) => $qq->where('asset_name', 'like', "%{$q}%"))
+            ->whereNotNull('asset_name')
+            ->where('asset_name', '!=', '')
+            ->distinct()
+            // ->orderBy('REQUEST_HARDWARE')
+            ->limit(30)
+            ->pluck('asset_name')
+            ->toArray();
+
+        return response()->json($items);
     }
 }

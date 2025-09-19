@@ -217,8 +217,8 @@
             <div class="menu-item" id="mn-mc" onclick="check_menu('machine')">
                 <span>📋รายการเครื่องจักร</span>
             </div>
-            <div class="menu-item" id="mn-his" onclick="check_menu('history')">
-                <span>📜ประวัติการซ่อม</span>
+            <div class="menu-item" id="result-pm" onclick="check_menu('result-pm')">
+                <span>🛠ผล/PM</span>
             </div>
             <div class="menu-item" id="mn-report" onclick="check_menu('report')">
                 <span>📊รายงาน</span>
@@ -267,10 +267,10 @@
                     $link = "/pm-plan";
                     break;
                 case 'holiday':
-                    $link = "/pm-holiday";
+                    $link = "/pm-work-date";
                     break;
                 case 'checklist':
-                    $link = "/pm-checklist";
+                    $link = "/pm-checklist-dash";
                     break;
                 case 'check-pm':
                     $link = "/check-pm";
@@ -286,6 +286,9 @@
                     break;
                 case 'user':
                     $link = "/pm-user";
+                    break;
+                case 'result-pm':
+                    $link = "/result-pm";
                     break;
                 default:
                     $link = "/";

@@ -703,31 +703,16 @@
                 <label>ผู้รับเรื่อง</label>
                 <select id="assignee">
                     <option selected>ทั้งหมด</option>
-                    {{-- <option>นางสาวอรทัย ปรีศรี</option>
-                    <option>นายนันทโชติ เกิดความเย็น</option>
-                    <option>นายสิทธิชัย ภูมิสิทธิ์</option>
-                    <option>ว่าที่ร้อยตรีหญิงนพรัตน์ พงษ์ชัยภูมิ</option>
-                    <option>น.ส.อรทัย ปรีศรี</option>
-                    <option>นายพีรภพ คนตรง</option>
-                    <option>นายณัฐวุฒิ พุ่มประดับ</option>
-                    <option>นายวสันต์ จารุจิตร</option>
-                    <option>นิวดอน</option>
-                    <option>ว่าที่ ร.ต.หญิงนพรัตน์ พงษ์ชัยภูมิ</option>
-                    <option>นายอรรถพล สิริพัชรวงศ์</option>
-                    <option>โปรโตคอล</option>
-                    <option>นายอรรถพล หงษ์สนิท</option>
-                    <option>M2M</option>
-                    <option>นักศึกษาฝึกงาน</option> --}}
                 </select>
             </div>
-            {{-- <div class="form-group">
+            <div class="form-group">
                 <label>ประเภท</label>
                 <select id="type">
-                    <option selected>ALL</option>
-                    <option>SOFTWARE</option>
-                    <option>HARDWARE</option>
+                    <option selected>ทั้งหมด</option>
+                    <option>ภายใน</option>
+                    <option>ภายนอก</option>
                 </select>
-            </div> --}}
+            </div>
             <div class="form-group">
                 <label>&nbsp;</label>
                 <button id="btn-search" class="btn-save">ค้นหา</button>
@@ -757,15 +742,15 @@
             <thead>
                 <tr>
                     <th>เลขที่แจ้งซ่อม</th>
-                    <th class="d-none-column">วันที่แจ้ง</th>
+                    <th>วันที่แจ้ง</th>
                     <th>ประเภท</th>
                     <th>ชื่อผู้สั่งงาน</th>
                     <th>ปัญหา/รายละเอียด</th>
                     <th>วิธีดำเนินการ</th>
                     <th>ผู้ดำเนินการ</th>
-                    <th class="d-none-column">วันที่แล้วเสร็จ</th>
+                    <th>วันที่แล้วเสร็จ</th>
                     <th class="d-none-column">ประเภท</th>
-                    <th>สรุปปัญหา</th>
+                    <th class="d-none-column">สรุปปัญหา</th>
                     <th class="d-none-column">วิธีดำเนินการ</th>
                     <th>สถานะ</th>
                     <th>แก้ไข</th>
@@ -939,7 +924,7 @@
 
                         row.innerHTML = `
                     <td>${item.REQUEST_ID}</td>
-                    <td class="wide-column-date d-none-column">${
+                    <td class="wide-column-date">${
                       item.REQUEST_DATE ? item.REQUEST_DATE.split(" ")[0] : "-"
                     }</td>
                     <td>${item.REQUEST_TYPE}<br>${item.JOB_STATUS}</td>
@@ -952,11 +937,11 @@
                     <td class="wide-column-name">${
                       item.OFFICER_EMPNAME || "-"
                     }</td>
-                    <td class="wide-column-date d-none-column">${
+                    <td>${
                       item.FINISH_DATE ? item.FINISH_DATE.split(" ")[0] : "-"
                     }</td>
                     <td class="wide-column-status d-none-column">${item.REQUEST_JOB_TYPE || "ว่าง"}</td>
-                    <td class="wide-column-status">${item.REQUEST_JOB_PROBLEM_NAME || "-"}</td>
+                    <td class="wide-column-status d-none-column">${item.REQUEST_JOB_PROBLEM_NAME || "-"}</td>
                     <td class="d-none-column">${splitTextEveryNChars(
                       item.OFFICER_METHOD || "-",
                       20
@@ -995,7 +980,7 @@
                 const keyword = document.getElementById('keyword').value;
                 const status = document.getElementById('status').value;
                 const assignee = document.getElementById('assignee').value;
-                // const type = document.getElementById('type').value;
+                const type = document.getElementById('type').value;
 
                 const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
                 const jobStatus = document.querySelector('input[name="JOB_STATUS"]').value;
@@ -1006,7 +991,7 @@
                     status: status,
                     assignee: assignee,
                     job_status: jobStatus,
-                    // type: type
+                    type: type,
                 };
                 const tbody = document.getElementById('requestTableBody');
 
@@ -1392,20 +1377,34 @@
             const jobList = document.getElementById("jobList");
 
             jobList.addEventListener("click", function(event) {
-                if (event.target.tagName === "LI") {
-                    const requestId = event.target.dataset.requestId;
-                    const requestDate = event.target.dataset.requestDate;
-                    const fullSymptom = event.target.dataset.requestSymptom;
-                    const onlyDate = requestDate.split(" ")[0];
-                    // ใส่ใน input ต่างๆ
-                    document.getElementById("keyword").value = requestId;
-                    document.getElementById("start_date").value = onlyDate;
+                    if (event.target.tagName === "LI") {
+                        const requestId = event.target.dataset.requestId;
+                        const requestDate = event.target.dataset.requestDate;
+                        const fullSymptom = event.target.dataset.requestSymptom;
+                        const officer_empname = document.getElementById('officer_empname').value;
+                        // const Text_s = "การประเมิณความพึงพอใจ";
+                        const jobStatus = document.querySelector('input[name="JOB_STATUS"]').value;
+                        // console.log(jobStatus);
 
-                    // ถ้าคุณต้องการแสดง fullSymptom ที่ไหนก็ใส่ตรงนี้ได้
-                    // console.log(fullSymptom);
+                        const onlyDate = requestDate.split(" ")[0];
+                        // ใส่ใน input ต่างๆ
+                        document.getElementById("keyword").value = requestId;
+                        document.getElementById("start_date").value = onlyDate;
 
-                    // เรียกฟังก์ชัน
-                    AutofilterTableAndSummary();
+                        // ถ้าคุณต้องการแสดง fullSymptom ที่ไหนก็ใส่ตรงนี้ได้
+                        // console.log(fullSymptom);
+
+                        // เรียกฟังก์ชัน
+
+                        if (requestId && officer_empname) {
+                            // const url =
+                            //     `/itservice/edit?request_id=${encodeURIComponent(requestId)}request_empname=${encodeURIComponent(officer_empname)}`;
+                            const url =
+                                `/ITmaintenance/edit?request_id=${encodeURIComponent(requestId)}&officer_empname=${encodeURIComponent(officer_empname)}&jobStatus=${encodeURIComponent(jobStatus)}&targetClass=section-3`;
+                            // window.open(url, '_blank');
+                            tabUpdate = window.open(url, '_blank');
+                        }
+                    }
 
                     // ปิดหน้าต่าง
                     document.getElementById("landingPanel").classList.remove("show");
@@ -1413,7 +1412,7 @@
                         document.getElementById("overlay").style.display = "none";
                     }, 500);
                     // document.getElementById("overlay").style.display = "none";
-                }
+                // }
             });
         });
 
@@ -1556,6 +1555,14 @@
                                     li.dataset.requestId = job.REQUEST_ID;
                                     li.dataset.requestDate = job.REQUEST_DATE;
                                     li.dataset.requestSymptom = job.REQUEST_SYMPTOM;
+                                    const hidden = document.createElement("input");
+                                    hidden.type = 'hidden';
+                                    hidden.name =
+                                        'officer_empname';
+                                    hidden.id =
+                                        'officer_empname';
+                                    hidden.value = job.OFFICER_EMPNAME;
+                                    li.appendChild(hidden);
                                     jobList.appendChild(li);
                                 });
                             } else {
